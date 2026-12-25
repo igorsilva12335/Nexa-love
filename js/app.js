@@ -119,3 +119,19 @@ $('clear').addEventListener('click', () => {
   });
   apply();
 }
+{
+  const label = Object.assign(document.createElement('label'), { textContent: 'Música do Spotify (cole o link)' });
+  const input = Object.assign(document.createElement('input'), { type: 'url', placeholder: 'https://open.spotify.com/track/...' });
+  const player = document.createElement('div');
+  label.append(input);
+  document.querySelector('header').append(label, player);
+  input.addEventListener('input', () => {
+    const found = input.value.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album)\/([A-Za-z0-9]+)/);
+    if (!found) return player.replaceChildren();
+    const frame = document.createElement('iframe');
+    Object.assign(frame, { src: `https://open.spotify.com/embed/${found[1]}/${found[2]}`, width: '100%', height: '152', title: 'Player do Spotify' });
+    frame.allow = 'encrypted-media';
+    frame.setAttribute('frameborder', '0');
+    player.replaceChildren(frame);
+  });
+}
