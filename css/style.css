@@ -20,3 +20,8 @@ button.secondary{background:transparent;color:var(--wine)}
 .letter,#names{white-space:pre-wrap;overflow-wrap:anywhere}.letter{text-align:left;font-size:1.15rem}
 footer{text-align:center;font-size:.85rem}
 @media print{body{background:#fff;color:#000}header,.notice,#editor,#actions,footer{display:none!important}.panel{background:none}.photos img{break-inside:avoid;height:auto}}
+:root[data-theme="amor"]{--bg:#fdf0f4;--card:#fff;--ink:#3d0f25;--wine:#b0124c;--soft:#f3cfdc}
+:root[data-theme="natal"]{--bg:#0f3326;--card:#17452f;--ink:#fff8e7;--wine:#ffd36b;--soft:#3c7259}
+:root[data-theme="aniversario"]{--bg:#f1eaff;--card:#fff;--ink:#27124d;--wine:#6a27c9;--soft:#d9c8fa}
+:root[data-theme="anonovo"]{--bg:#0b1438;--card:#16235a;--ink:#f4f6ff;--wine:#f5cf5b;--soft:#3a4a8c}
+select{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:.6rem}
