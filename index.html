@@ -234,3 +234,8 @@ setInterval(tick, 1000);
 </script>
 </body>
 </html>
+<style>
+#photos{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;overflow:visible}
+#photos img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;padding:.35rem .35rem 1.2rem;background:#fff;border-radius:.4rem}
+#photos img:only-child{grid-column:1/-1;max-width:17rem;justify-self:center}
+</style>
