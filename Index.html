@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src https://*.itunes.apple.com; connect-src https://itunes.apple.com; form-action 'none'; base-uri 'none'">
+<title>NEXA LOVE</title>
+<style>
+:root{--bg:#fdf0f4;--card:#fff;--ink:#3d0f25;--accent:#b0124c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 system-ui,sans-serif;transition:background .4s}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1,h2,h3,#letter{font-family:Georgia,serif;line-height:1.3;text-align:center}
+.panel{background:var(--card);border-radius:1.4rem;padding:1.2rem;margin:1rem 0;box-shadow:0 8px 24px #0002}
+label{display:block;margin-bottom:.8rem}
+input,select,textarea{display:block;width:100%;padding:.7rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--accent);border-radius:.6rem}
+textarea{min-height:6rem}
+button{width:100%;padding:.8rem;margin:.3rem 0;font:600 1rem system-ui;border:0;border-radius:2rem;background:var(--accent);color:var(--bg)}
+#swatches{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+#swatches button{width:2.8rem;height:2.8rem;margin:0;border:3px solid #888;border-radius:50%}
+#swatches button[aria-pressed=true]{outline:4px solid var(--ink)}
+#gift{text-align:center;border-top:8px solid var(--accent)}
+.icons{font-size:2.4rem}
+#count{display:flex;gap:.4rem}
+#count div{flex:1;background:var(--bg);border-radius:.8rem;padding:.5rem;font-size:.8rem}
+#count b{display:block;font-size:1.5rem;color:var(--accent)}
+#letter{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.15rem}
+#photos{display:flex;overflow-x:auto;gap:1rem;scroll-snap-type:x mandatory}
+#photos img{flex:0 0 80%;aspect-ratio:1;object-fit:cover;background:#fff;padding:.6rem .6rem 2.5rem;scroll-snap-align:center}
+.moment{border-left:3px solid var(--accent);padding:0 0 1rem 1rem;text-align:left;overflow-wrap:anywhere}
+audio{width:100%}
+#envelope{position:fixed;inset:0;margin:0;border-radius:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;perspective:800px;z-index:5;transition:opacity .5s}
+.env{position:relative;width:260px;height:170px;animation:float 1.6s ease-in-out infinite alternate}
+.env i{position:absolute;inset:0;border-radius:8px;font-style:normal;background:var(--accent)}
+.back{filter:brightness(.7)}
+.env .paper{inset:12px 16px 8px;background:#fff;color:#3d0f25;font:italic 1.3rem/6rem Georgia,serif;transition:transform 1s .6s}
+.front{clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
+.env .flap{filter:brightness(1.2);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .7s,z-index 0s .35s;z-index:3}
+.open .env{animation:none}.open .env .flap{transform:rotateX(180deg);z-index:0}.open .env .paper{transform:translateY(-110px)}
+@keyframes float{to{transform:translateY(-12px)}}
+.fx{position:fixed;left:0;top:0;pointer-events:none;font-size:1.7rem;z-index:9}
+@media(prefers-reduced-motion:reduce){.env{animation:none}.fx{display:none}}
+@media print{h1,#editor,#actions,#envelope,.fx,audio{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>NEXA LOVE</h1>
+<div id="editor" class="panel">
+<label>Ocasião<select id="theme"></select></label>
+<p>Cor</p><div id="swatches"></div><input id="color" type="hidden">
+<label>Seu nome<input id="sender" maxlength="40"></label>
+<label>Para quem<input id="recipient" maxlength="40"></label>
+<label>Data especial<input id="date" type="date"></label>
+<label>Frase pronta<select id="phrase"></select></label>
+<label>Carta<textarea id="message" maxlength="1500"></textarea></label>
+<label>Fotos (até 6)<input id="files" type="file" accept="image/*" multiple></label>
+<label>Nossa história (um momento por linha)<textarea id="story" maxlength="600" placeholder="12/06/2023 - Nosso primeiro encontro"></textarea></label>
+<label>Nossa música<input id="term" type="search" placeholder="Nome da música ou artista"></label>
+<button id="search">Buscar música</button>
+<div id="results"></div>
+<p>A busca envia o texto digitado para a Apple e toca 30 segundos.</p>
+</div>
+<div id="gift" class="panel">
+<div class="icons"></div><h2 id="names"></h2><div id="count"></div><div id="song"></div>
+<p id="letter"></p><div id="photos"></div><div id="history"></div><h3 id="closing"></h3>
+</div>
+<div id="actions">
+<button id="open">💌 Ver abertura</button>
+<button id="share">🔗 Enviar link do presente</button>
+<button id="pdf">📄 Salvar como PDF</button>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const themes = {
+  amor: ['Romântico', 'rosa', ['🌹','✨','🌸','💫'], 'Hoje, amanhã e sempre.', ['Eu escolheria você em todas as vidas.', 'Você é o meu pensamento mais bonito do dia.', 'Com você, até os dias comuns viram lembranças.', 'Ao seu lado, me sinto em casa.']],
+  natal: ['Natal', 'verde', ['🎄','🎅','⭐','❄️'], 'Feliz Natal!', ['Neste Natal, meu melhor presente é ter você.', 'Que a sua noite seja cheia de paz e abraços.', 'Que a luz do Natal ilumine a sua vida.']],
+  aniversario: ['Aniversário', 'roxo', ['🎉','🥳','🎂','🎈'], 'Feliz aniversário!', ['Que este novo ciclo traga saúde e sonhos realizados.', 'Coloque o chapéu de festa, porque hoje o dia é seu!', 'Obrigado por deixar minha vida mais bonita.']],
+  anonovo: ['Ano Novo', 'branco', ['🎆','✨','🎇','🥂'], 'Feliz Ano Novo!', ['Que o novo ano nos traga saúde e paz.', 'Que os fogos anunciem um ano de conquistas.', 'Começar mais um ano com você é um ótimo sinal.']]
+};
+const colors = {
+  rosa: ['#fdf0f4','#ffffff','#3d0f25','#b0124c'],
+  vinho: ['#2b0a18','#451127','#ffeef4','#ff9dbd'],
+  azul: ['#eef5ff','#ffffff','#10284d','#1d5fc4'],
+  verde: ['#0f3326','#17452f','#fff8e7','#ffd36b'],
+  roxo: ['#f1eaff','#ffffff','#27124d','#6a27c9'],
+  dourado: ['#111111','#222222','#fff6dc','#e8bd4a'],
+  branco: ['#ffffff','#fffaf0','#1d2340','#8a6508']
+};
+const fields = ['theme','color','sender','recipient','date','message','story'];
+let song = null;
+const theme = () => themes[$('theme').value] || themes.amor;
+
+const render = () => {
+  const [, base, icons, closing] = theme();
+  const chosen = colors[$('color').value] ? $('color').value : base;
+  ['bg','card','ink','accent'].forEach((name, i) => document.documentElement.style.setProperty('--' + name, colors[chosen][i]));
+  [...$('swatches').children].forEach(b => b.setAttribute('aria-pressed', b.value === chosen));
+  document.querySelector('.icons').textContent = icons.join(' ');
+  $('closing').textContent = closing;
+  $('names').textContent = ($('sender').value || 'Você') + ' & ' + ($('recipient').value || 'Seu amor');
+  $('letter').textContent = $('message').value || 'Sua carta aparece aqui.';
+  $('history').replaceChildren(...$('story').value.split('\n').filter(t => t.trim()).map(t => make('div', { className: 'moment', textContent: t })));
+  if ($('history').children.length) $('history').prepend(make('h3', { textContent: 'Nossa história' }));
+  tick();
+};
+
+const tick = () => {
+  const s = Math.floor((Date.now() - new Date($('date').value + 'T00:00')) / 1000);
+  if (!(s > 0)) return $('count').replaceChildren();
+  const parts = [[Math.floor(s / 86400), 'dias'], [Math.floor(s / 3600) % 24, 'horas'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'seg']];
+  $('count').replaceChildren(...parts.map(([n, label]) => {
+    const box = make('div');
+    box.append(make('b', { textContent: n }), label);
+    return box;
+  }));
+};
+
+const phrases = () => $('phrase').replaceChildren(new Option('Escrever a minha', ''), ...theme()[4].map(p => new Option(p, p)));
+
+const setSong = chosen => {
+  if (!chosen || !/^https:\/\/[a-z0-9-]+\.itunes\.apple\.com\//.test(chosen.url)) return;
+  song = chosen;
+  const audio = make('audio', { src: song.url });
+  audio.setAttribute('controls', '');
+  $('song').replaceChildren(make('p', { textContent: '🎵 ' + song.name }), audio);
+};
+
+const search = async () => {
+  const term = $('term').value.trim();
+  if (!term) return;
+  const list = $('results');
+  list.textContent = 'Buscando...';
+  try {
+    const response = await fetch('https://itunes.apple.com/search?media=music&entity=song&country=BR&limit=5&term=' + encodeURIComponent(term));
+    const data = await response.json();
+    list.replaceChildren(...data.results.filter(r => r.previewUrl).map(r => {
+      const name = r.trackName + ' - ' + r.artistName;
+      const button = make('button', { textContent: name });
+      button.onclick = () => { setSong({ name, url: r.previewUrl }); list.textContent = 'Escolhida: ' + name; };
+      return button;
+    }));
+    if (!list.children.length) list.textContent = 'Nenhuma música encontrada.';
+  } catch (error) {
+    list.textContent = 'Erro na busca: ' + error.message;
+  }
+};
+
+const burst = () => {
+  for (let i = 0; i < 70; i++) {
+    const el = make('div', { className: 'fx', textContent: theme()[2][i % 4] });
+    document.body.append(el);
+    const x = innerWidth / 2, y = innerHeight / 2, angle = Math.random() * 7, far = 80 + Math.random() * 260;
+    const dx = x + Math.cos(angle) * far, dy = y + Math.sin(angle) * far;
+    el.animate([
+      { transform: `translate(${x}px,${y}px) scale(.3)` },
+      { transform: `translate(${dx}px,${dy}px) scale(1.3)`, opacity: 1, offset: .4 },
+      { transform: `translate(${dx}px,${dy + 250}px) rotate(360deg)`, opacity: 0 }
+    ], 2800).onfinish = () => el.remove();
+  }
+};
+
+const openGift = () => {
+  const box = make('button', { id: 'envelope' });
+  const env = make('span', { className: 'env' });
+  env.append(...['back','paper','front','flap'].map(name => make('i', { className: name })));
+  env.children[1].textContent = 'Para você';
+  box.append(env, 'Toque para abrir');
+  box.onclick = () => {
+    box.onclick = null;
+    box.classList.add('open');
+    $('song').querySelector('audio')?.play().catch(() => {});
+    setTimeout(() => { box.style.opacity = 0; scrollTo(0, 0); burst(); }, 1700);
+    setTimeout(() => box.remove(), 2300);
+  };
+  document.body.append(box);
+};
+
+Object.entries(themes).forEach(([key, t]) => $('theme').add(new Option(t[0], key)));
+Object.entries(colors).forEach(([name, c]) => {
+  const button = make('button', { type: 'button', value: name, title: name });
+  button.setAttribute('aria-label', 'Cor ' + name);
+  button.style.background = `linear-gradient(135deg, ${c[0]} 50%, ${c[3]} 50%)`;
+  button.onclick = () => { $('color').value = name; render(); };
+  $('swatches').append(button);
+});
+fields.forEach(id => $(id).addEventListener('input', render));
+$('theme').addEventListener('change', () => { $('color').value = ''; phrases(); render(); });
+$('phrase').onchange = () => { if ($('phrase').value) { $('message').value = $('phrase').value; render(); } };
+$('files').onchange = () => {
+  $('photos').replaceChildren(...[...$('files').files].slice(0, 6).map(file => {
+    const img = make('img', { alt: 'Foto' });
+    const reader = new FileReader();
+    reader.onload = () => img.src = reader.result;
+    reader.readAsDataURL(file);
+    return img;
+  }));
+};
+$('search').onclick = search;
+$('term').onkeydown = e => { if (e.key === 'Enter') search(); };
+$('open').onclick = openGift;
+$('pdf').onclick = () => print();
+$('share').onclick = async () => {
+  const data = Object.fromEntries(fields.map(id => [id, $(id).value]));
+  data.song = song;
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  const url = location.origin + location.pathname + '#p=' + btoa(String.fromCharCode(...bytes));
+  try {
+    if (navigator.share) await navigator.share({ title: 'Um presente para você', url });
+    else { await navigator.clipboard.writeText(url); alert('Link copiado!'); }
+  } catch (error) {
+    if (error.name !== 'AbortError') prompt('Copie o link:', url);
+  }
+};
+
+phrases();
+render();
+if (location.hash.startsWith('#p=')) {
+  try {
+    const bytes = Uint8Array.from(atob(location.hash.slice(3)), c => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    fields.forEach(id => $(id).value = data[id] || '');
+    if (!themes[$('theme').value]) $('theme').value = 'amor';
+    render();
+    setSong(data.song);
+    $('editor').hidden = $('share').hidden = true;
+    openGift();
+  } catch { alert('Este link está incompleto.'); }
+}
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
