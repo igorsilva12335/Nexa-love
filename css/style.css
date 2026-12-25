@@ -25,3 +25,4 @@ footer{text-align:center;font-size:.85rem}
 :root[data-theme="aniversario"]{--bg:#f1eaff;--card:#fff;--ink:#27124d;--wine:#6a27c9;--soft:#d9c8fa}
 :root[data-theme="anonovo"]{--bg:#0b1438;--card:#16235a;--ink:#f4f6ff;--wine:#f5cf5b;--soft:#3a4a8c}
 select{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:.6rem}
+:root[data-theme="anonovo"]{--bg:#ffffff;--card:#fffaf0;--ink:#1d2340;--wine:#8a6508;--soft:#eadfb8}
