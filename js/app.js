@@ -76,3 +76,46 @@ $('clear').addEventListener('click', () => {
   URL.revokeObjectURL(fileUrl);
   location.reload();
 });
+{
+  const themes = {
+    amor: ['Amor', '#fdf0f4', '#3d0f25', '#b0124c', 'Hoje, amanhã e sempre. ♡', [
+      'Com você, até os dias comuns viram lembranças que quero guardar.',
+      'Entre tantas pessoas no mundo, meu coração se sente em casa com você.']],
+    natal: ['Natal', '#0f3326', '#fff8e7', '#ffd36b', 'Feliz Natal! 🎄', [
+      'Neste Natal, meu melhor presente é ter você na minha vida. Feliz Natal!',
+      'Que a sua noite seja cheia de paz, abraços e alegria. Você é muito especial para mim.']],
+    aniversario: ['Aniversário', '#f1eaff', '#27124d', '#6a27c9', 'Feliz aniversário! 🎂', [
+      'Feliz aniversário! Que este novo ciclo traga saúde, sonhos realizados e muitos motivos para sorrir.',
+      'Hoje o dia é seu. Obrigado por existir e por deixar a minha vida mais bonita.']],
+    anonovo: ['Ano Novo', '#0b1438', '#f4f6ff', '#f5cf5b', 'Feliz Ano Novo! ✨', [
+      'Que o novo ano nos traga saúde, paz e muitos momentos juntos. Feliz Ano Novo!',
+      'Começar mais um ano com você por perto já é um ótimo sinal. Que venham coisas lindas!']]
+  };
+  const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const addSelect = title => {
+    const label = make('label', title);
+    const select = make('select', '');
+    label.append(select);
+    $('message').parentElement.before(label);
+    return select;
+  };
+  const theme = addSelect('Ocasião e cores');
+  const phrase = addSelect('Frase pronta (opcional)');
+  const exportStyle = make('style', '');
+  $('gift').append(exportStyle);
+
+  Object.entries(themes).forEach(([key, t]) => theme.add(new Option(t[0], key)));
+
+  const apply = () => {
+    const [, bg, ink, accent, closing, phrases] = themes[theme.value];
+    document.documentElement.dataset.theme = theme.value;
+    $('gift').querySelector('p:last-of-type').textContent = closing;
+    exportStyle.textContent = `body{background:${bg};color:${ink}}.heart,.logo{color:${accent}}`;
+    phrase.replaceChildren(new Option('Escrever a minha', ''), ...phrases.map(p => new Option(p, p)));
+  };
+  theme.addEventListener('change', apply);
+  phrase.addEventListener('change', () => {
+    if (phrase.value) $('message').value = phrase.value;
+  });
+  apply();
+}
