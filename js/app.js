@@ -220,3 +220,38 @@ $('clear').addEventListener('click', () => {
     if ($('status').textContent === 'Presente criado.') open();
   }).observe($('status'), { childList: true });
 }
+{
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const label = make('label', { textContent: 'Buscar música' });
+  const input = make('input', { type: 'search', placeholder: 'Nome da música ou artista' });
+  const button = make('button', { type: 'button', textContent: '🎵 Buscar e ouvir' });
+  const list = make('div', {});
+  label.append(input);
+  document.querySelector('header').append(label, button, list);
+
+  const search = async () => {
+    const term = input.value.trim();
+    if (!term) return;
+    list.textContent = 'Buscando...';
+    try {
+      const response = await fetch(`https://itunes.apple.com/search?media=music&entity=song&country=BR&limit=5&term=${encodeURIComponent(term)}`);
+      const { results } = await response.json();
+      list.replaceChildren(...results.filter(r => r.previewUrl).map(r => {
+        const item = make('div', {});
+        const audio = make('audio', { controls: true, preload: 'none', src: r.previewUrl });
+        audio.addEventListener('play', () => list.querySelectorAll('audio').forEach(a => { if (a !== audio) a.pause(); }));
+        item.append(
+          make('p', { textContent: `${r.trackName} - ${r.artistName}` }),
+          audio,
+          make('a', { textContent: 'Ouvir completa na Apple Music', href: r.trackViewUrl, target: '_blank', rel: 'noopener' })
+        );
+        return item;
+      }));
+      if (!list.children.length) list.textContent = 'Nenhuma música encontrada.';
+    } catch {
+      list.textContent = 'Não foi possível buscar. Verifique a internet e tente de novo.';
+    }
+  };
+  button.addEventListener('click', search);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+}
