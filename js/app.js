@@ -135,3 +135,33 @@ $('clear').addEventListener('click', () => {
     player.replaceChildren(frame);
   });
 }
+{
+  const [theme, phrase] = document.querySelectorAll('select');
+  theme.options[0].text = 'Romântico';
+  const extra = {
+    amor: ['💖 👼 💘', [
+      'Se os anjos existem, um deles me apresentou a você.',
+      'Você é o meu pensamento mais bonito do dia.',
+      'Eu escolheria você em todas as vidas.']],
+    natal: ['🎄 🎅 ⭐', [
+      'Que a luz do Natal ilumine o seu coração hoje e sempre.',
+      'Entre todos os presentes, o seu carinho é o que mais importa.',
+      'Desejo a você um Natal cheio de fé, amor e mesa farta.']],
+    aniversario: ['🎉 🥳 🎂', [
+      'Parabéns! Que não faltem festa, risadas e gente que te ama.',
+      'Coloque o chapéu de festa, porque hoje o mundo celebra você!',
+      'Que cada vela acesa vire um sonho realizado.']],
+    anonovo: ['🎆 🤍 🎇', [
+      'Que os fogos desta noite anunciem um ano cheio de conquistas.',
+      'Vestido de branco, desejo paz para você e para quem você ama.',
+      'Um novo ano, novas chances e o mesmo carinho por você.']]
+  };
+  const decorate = () => {
+    const [icons, phrases] = extra[theme.value];
+    document.querySelectorAll('.heart').forEach(el => { el.textContent = icons; });
+    phrases.forEach(p => phrase.add(new Option(p, p)));
+    if (theme.value === 'anonovo') $('gift').querySelector('style').textContent = 'body{background:#fff;color:#1d2340}.heart,.logo{color:#8a6508}';
+  };
+  theme.addEventListener('change', decorate);
+  decorate();
+}
