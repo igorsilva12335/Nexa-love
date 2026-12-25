@@ -165,3 +165,58 @@ $('clear').addEventListener('click', () => {
   theme.addEventListener('change', decorate);
   decorate();
 }
+{
+  const days = Object.assign(document.createElement('p'), { id: 'days' });
+  $('dateText').after(days);
+
+  const fly = (text, x, y, dx, dy, time) => {
+    const el = Object.assign(document.createElement('div'), { className: 'fx', textContent: text });
+    document.body.append(el);
+    el.animate([
+      { transform: `translate(${x}px,${y}px)`, opacity: 1 },
+      { transform: `translate(${x + dx}px,${y + dy}px)`, opacity: 0 }
+    ], { duration: time, fill: 'forwards' }).onfinish = () => el.remove();
+  };
+
+  const effects = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const theme = document.documentElement.dataset.theme || 'amor';
+    if (theme === 'anonovo') {
+      for (let burst = 0; burst < 5; burst++) setTimeout(() => {
+        const x = innerWidth * (0.15 + Math.random() * 0.7);
+        const y = innerHeight * (0.15 + Math.random() * 0.4);
+        const icon = ['✨', '🎆', '⭐', '🎇', '💛'][burst];
+        for (let i = 0; i < 16; i++) {
+          const a = i * Math.PI / 8;
+          fly(icon, x, y, Math.cos(a) * 130, Math.sin(a) * 130, 1400);
+        }
+      }, burst * 600);
+      return;
+    }
+    const icons = { amor: ['❤️', '💖', '💘', '👼'], natal: ['❄️', '⭐', '🎄'], aniversario: ['🎉', '🎊', '🎈', '🥳'] }[theme];
+    for (let i = 0; i < 45; i++) setTimeout(() => {
+      fly(icons[i % icons.length], Math.random() * innerWidth, -40, Math.random() * 80 - 40, innerHeight + 40, 3500);
+    }, i * 90);
+  };
+
+  const open = () => {
+    const [y, m, d] = $('date').value.split('-').map(Number);
+    const now = new Date();
+    const total = y ? Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000) : 0;
+    days.textContent = total > 0 ? `${total} ${total === 1 ? 'dia' : 'dias'} desde a nossa data especial` : '';
+
+    $('envelope')?.remove();
+    const envelope = Object.assign(document.createElement('button'), { id: 'envelope', type: 'button' });
+    envelope.append(Object.assign(document.createElement('span'), { textContent: '💌' }), 'Toque para abrir');
+    document.body.append(envelope);
+    envelope.addEventListener('click', () => {
+      envelope.remove();
+      $('gift').scrollIntoView();
+      effects();
+    });
+  };
+
+  new MutationObserver(() => {
+    if ($('status').textContent === 'Presente criado.') open();
+  }).observe($('status'), { childList: true });
+}
